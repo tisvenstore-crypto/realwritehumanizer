@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Humanizer — Make AI Text Sound Human</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --danger: #ef4444;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+  nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
+  nav a.upgrade-btn {
+    background: var(--primary);
+    color: white !important;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border-bottom: none;
+  }
+  nav a.upgrade-btn:hover { background: var(--primary-hover); }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    color: white;
+    padding: 3rem 1rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.5rem; display: inline-flex; align-items: center; gap: 8px; }
+  .logo span { color: #bfdbfe; }
+  h1 { font-size: 2.25rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .tagline { font-size: 1.125rem; opacity: 0.95; }
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+  }
+  .upgrade-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+  }
+  .upgrade-card h3 { margin-bottom: 0.5rem; font-size: 1.5rem; }
+  .upgrade-card p { opacity: 0.95; margin-bottom: 1.5rem; }
+  .upgrade-card .btn-upgrade {
+    background: white;
+    color: var(--primary);
+    padding: 0.875rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .upgrade-card .btn-upgrade:hover { background: #f8fafc; }
+  .label { display: block; font-weight: 600; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.5rem; }
+  textarea {
+    width: 100%;
+    height: 220px;
+    padding: 1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    background: #fafafa;
+  }
+  textarea:focus { outline: none; border-color: var(--primary); background: white; }
+  .btn-group { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+  button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  button.primary { background: var(--primary); color: white; }
+  button.primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  button.secondary { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+  button.secondary:hover { background: #e2e8f0; }
+  button.copy {
+    background: #f8fafc;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+  }
+  button.copy:hover { background: #f1f5f9; color: var(--primary); }
+  button.copy.copied { background: var(--success); color: white; border-color: var(--success); }
+  .stats {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    background: #f8fafc;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .stat-item { display: flex; align-items: center; gap: 0.5rem; }
+  .word-counter { font-weight: 700; }
+  .word-counter.limit-reached { color: var(--danger); }
+  .output-card { min-height: 220px; position: relative; }
+  #output {
+    width: 100%;
+    min-height: 200px;
+    padding: 1.25rem;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    background: #fafafa;
+    font-size: 1.05rem;
+    white-space: pre-wrap;
+  }
+  #output.has-content { border-style: solid; border-color: var(--primary); background: white; }
+  .copy-bar { position: absolute; top: 0.75rem; right: 0.75rem; opacity: 0; transition: opacity 0.2s; }
+  .output-card:hover .copy-bar, .output-card.has-content .copy-bar { opacity: 1; }
+  .empty-state { color: var(--muted); text-align: center; padding: 2rem; font-size: 0.95rem; }
+  .hint { margin-top: 1rem; font-size: 0.85rem; color: var(--muted); text-align: center; }
+  .ad-slot {
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+    margin: 1rem 0;
+  }
+  .ad-slot .ad-label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .ad-placeholder {
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  @media (max-width: 640px) {
+    .card { padding: 1.5rem 1rem; }
+    header { padding: 2rem 1rem 1.5rem; }
+    h1 { font-size: 1.75rem; }
+    .nav-container { gap: 0.5rem; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <a href="index.html">Home</a>
+    <a href="humanizer.html" class="active">Humanizer Tool</a>
+    <a href="about.html">About</a>
+    <a href="payment.html" class="upgrade-btn">Upgrade</a>
+  </div>
+</nav>
+
+<header>
+  <div class="logo">🎯<span>Humanizer</span></div>
+  <h1>Rewrite AI Text to Sound Human</h1>
+  <p class="tagline">Paste AI-generated answers and make them sound natural, casual, and human-written.</p>
+</header>
+
+<main>
+  <div class="upgrade-card">
+    <h3>Want more words?</h3>
+    <p>Upgrade to Pro for higher limits and priority processing.</p>
+    <a href="payment.html" class="btn-upgrade">View Plans →</a>
+  </div>
+
+  <div class="ad-slot">
+    <span class="ad-label">Advertisement</span>
+    <div class="ad-placeholder" id="ad-top">
+      <p>📢 Ad Space Available<br><span style="font-size:0.8rem;">Insert Google AdSense or banner ad here</span></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="label" for="input">Paste your text</label>
+    <textarea id="input" placeholder="Paste AI-generated text here... (Max 500 words free)"></textarea>
+    <div class="btn-group">
+      <button class="primary" onclick="humanize()" id="humanizeBtn">
+        <span>✨</span> Humanize Text
+      </button>
+      <button class="secondary" onclick="clearAll()">Clear</button>
+    </div>
+    <div class="stats" id="stats" style="display:none;">
+      <div class="stat-item"><span id="wc" class="word-counter">0</span> / <span id="max-wc">500</span> words</div>
+      <div class="stat-item"><strong id="cc">0</strong> characters</div>
+      <div class="stat-item"><strong id="rt">0 min</strong> read</div>
+    </div>
+    <div id="limit-msg" style="margin-top:0.75rem; font-size:0.85rem; color:var(--danger); display:none;">
+      ⚠️ Maximum 500 words reached. Extra text was automatically removed.
+    </div>
+  </div>
+
+  <div class="card output-card" id="outputCard">
+    <label class="label" for="output">Humanized output</label>
+    <div class="copy-bar">
+      <button class="copy" onclick="copyOutput()" id="copyBtn">Copy</button>
+    </div>
+    <div id="output" class="empty-state">Your humanized text will appear here.</div>
+  </div>
+
+  <p class="hint">Tip: Click "Humanize" again with the same text to get a slightly different result.</p>
+
+  <div class="ad-slot">
+    <span class="ad-label">Advertisement</span>
+    <div class="ad-placeholder" id="ad-bottom">
+      <p>📢 Ad Space Available<br><span style="font-size:0.8rem;">Insert your ad code here</span></p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  &copy; <span id="year"></span> Humanizer. Free online text humanizer.
+</footer>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+const MAX_WORDS = 500;
+
+const synonyms = {
+  important: ['key', 'crucial', 'vital', 'major', 'critical'],
+  use: ['use', 'apply', 'employ', 'tap into'],
+  show: ['show', 'reveal', 'point out', 'highlight'],
+  help: ['help', 'assist', 'back up', 'support'],
+  many: ['many', 'lots of', 'plenty of', 'a good number of'],
+  big: ['big', 'large', 'huge', 'sizeable', 'great'],
+  good: ['good', 'solid', 'decent', 'fine'],
+  bad: ['bad', 'poor', 'weak', 'rough'],
+  say: ['say', 'tell', 'mention', 'point out', 'state'],
+  think: ['think', 'believe', 'reckon', 'figure'],
+  because: ['because', 'since', 'as', 'seeing as'],
+  although: ['although', 'even though', 'though'],
+  however: ['however', 'still', 'but', 'yet'],
+  therefore: ['therefore', 'so', 'thus', 'that is why'],
+  necessary: ['necessary', 'needed', 'required', 'essential'],
+  difficult: ['difficult', 'hard', 'tough', 'tricky'],
+  easy: ['easy', 'simple', 'straightforward'],
+  start: ['start', 'begin', 'kick off', 'launch'],
+  end: ['end', 'finish', 'wrap up', 'conclude'],
+  change: ['change', 'shift', 'switch', 'adjust'],
+  make: ['make', 'create', 'build', 'put together'],
+  get: ['get', 'obtain', 'grab', 'pick up'],
+  give: ['give', 'hand over', 'offer', 'provide'],
+  take: ['take', 'grab', 'pick up', 'collect'],
+  look: ['look', 'seem', 'appear', 'sound'],
+  find: ['find', 'spot', 'locate', 'come across'],
+  tell: ['tell', 'say', 'let on', 'mention'],
+  way: ['way', 'method', 'means', 'approach'],
+  part: ['part', 'piece', 'bit', 'section'],
+  place: ['place', 'spot', 'area', 'site'],
+  time: ['time', 'moment', 'period', 'stretch'],
+  work: ['work', 'job', 'task', 'gig'],
+  problem: ['problem', 'issue', 'snag', 'hitch'],
+  answer: ['answer', 'reply', 'response', 'solution'],
+  question: ['question', 'query', 'wonder'],
+  people: ['people', 'folks', 'individuals', 'folk'],
+  thing: ['thing', 'item', 'bit', 'stuff'],
+  today: ['today', 'nowadays', 'these days'],
+  very: ['very', 'really', 'pretty', 'quite'],
+  really: ['really', 'truly', 'genuinely'],
+  quite: ['quite', 'fairly', 'pretty'],
+  just: ['just', 'simply', 'merely'],
+  only: ['only', 'just', 'simply'],
+  also: ['also', 'too', 'as well'],
+  but: ['but', 'still', 'yet', 'however'],
+  and: ['and', 'plus', 'as well as'],
+  with: ['with', 'along with', 'together with'],
+  for: ['for', 'as', 'since'],
+  about: ['about', 'regarding', 'concerning'],
+  after: ['after', 'following'],
+  before: ['before', 'ahead of'],
+  during: ['during', 'throughout'],
+  same: ['same', 'identical', 'equal'],
+  different: ['different', 'distinct', 'varied'],
+  new: ['new', 'fresh', 'recent'],
+  old: ['old', 'aged'],
+  young: ['young', 'youthful', 'fresh'],
+  high: ['high', 'tall', 'elevated'],
+  low: ['low', 'short', 'small'],
+  long: ['long', 'lengthy', 'extended'],
+  short: ['short', 'brief', 'compact'],
+  early: ['early', 'prompt', 'timely'],
+  late: ['late', 'delayed', 'behind'],
+  right: ['right', 'correct', 'proper'],
+  wrong: ['wrong', 'incorrect', 'off'],
+  true: ['true', 'real', 'genuine'],
+  false: ['false', 'untrue', 'fake'],
+  clear: ['clear', 'plain', 'obvious'],
+  fast: ['fast', 'quick', 'rapid', 'swift'],
+  slow: ['slow', 'sluggish', 'gradual'],
+  strong: ['strong', 'firm', 'solid', 'tough'],
+  weak: ['weak', 'feeble', 'faint'],
+  clean: ['clean', 'tidy', 'neat'],
+  dirty: ['dirty', 'filthy', 'grimy'],
+  open: ['open', 'unlocked', 'accessible'],
+  close: ['close', 'shut', 'near'],
+  full: ['full', 'packed', 'loaded'],
+  empty: ['empty', 'bare', 'clear'],
+  next: ['next', 'following'],
+  last: ['last', 'final', 'ultimate'],
+  first: ['first', 'initial', 'opening'],
+  other: ['other', 'another', 'different'],
+  each: ['each', 'every', 'all'],
+  every: ['every', 'each'],
+  all: ['all', 'whole', 'entire'],
+  some: ['some', 'a few', 'several'],
+  any: ['any', 'any at all'],
+  no: ['no', 'none', 'not any'],
+  not: ['not', "n't"],
+  can: ['can', 'able to'],
+  could: ['could', 'was able to'],
+  will: ['will', 'gonna'],
+  would: ['would', "would've"],
+  should: ['should', 'ought to'],
+  may: ['may', 'might'],
+  might: ['might', 'may'],
+  must: ['must', 'have to'],
+  shall: ['shall', 'will'],
+  go: ['go', 'head over'],
+  went: ['went', 'headed'],
+  come: ['come', 'come over'],
+  came: ['came', 'showed up'],
+  see: ['see', 'spot', 'notice'],
+  saw: ['saw', 'spotted'],
+  know: ['know', 'get', 'realize'],
+  knew: ['knew', 'realized'],
+  give: ['give', 'hand over', 'offer'],
+  gave: ['gave', 'handed over'],
+  take: ['take', 'grab', 'pick up'],
+  took: ['took', 'grabbed'],
+  make: ['make', 'create', 'put together'],
+  made: ['made', 'put together']
+};
+
+const contractions = {
+  "do not": "don't", "does not": "doesn't", "did not": "didn't",
+  "cannot": "can't", "could not": "couldn't", "should not": "shouldn't",
+  "would not": "wouldn't", "will not": "won't", "is not": "isn't",
+  "are not": "aren't", "was not": "wasn't", "were not": "weren't",
+  "have not": "haven't", "has not": "hasn't", "had not": "hadn't",
+  "it is": "it's", "that is": "that's", "there is": "there's",
+  "they are": "they're", "we are": "we're", "you are": "you're",
+  "i am": "i'm", "let us": "let's", "who is": "who's", "what is": "what's",
+  "i have": "i've", "you have": "you've", "we have": "we've",
+  "they have": "they've", "i will": "i'll", "you will": "you'll",
+  "we will": "we'll", "they will": "they'll", "i would": "i'd",
+  "you would": "you'd", "we would": "we'd", "they would": "they'd"
+};
+
+const casualStarters = [
+  "Honestly, ", "Look, ", "Actually, ", "To be fair, ",
+  "I mean, ", "Here's the thing, ", "The way I see it, ",
+  "Basically, ", "Pretty much, ", "Real talk, "
+];
+
+const casualEnders = [
+  " I guess.", " honestly.", " if you ask me.", " for real.",
+  " you know?", " basically.", " I think.", " just saying."
+];
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function replaceWithProbability(text, map, prob) {
+  const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+  let result = text;
+  keys.forEach(key => {
+    const regex = new RegExp('\\b' + escapeRegex(key) + '\\b', 'gi');
+    result = result.replace(regex, (match) => {
+      return Math.random() < prob ? map[key] : match;
+    });
+  });
+  return result;
+}
+
+function fixGrammar(text) {
+  if (!text) return text;
+  let result = text.trim().replace(/\s+/g, ' ');
+  result = result.replace(/\s+([.!?,;:])/g, '$1');
+  if (result.length > 0) {
+    result = result.charAt(0).toUpperCase() + result.slice(1);
+  }
+  result = result.replace(/\bi\b/g, 'I');
+  result = result.replace(/([.!?])\s*([a-z])/g, (match, p1, p2) => p1 + ' ' + p2.toUpperCase());
+  if (result.length > 0 && !/[.!?]$/.test(result.trim())) {
+    result = result.trim() + '.';
+  }
+  return result;
+}
+
+function processParagraph(para) {
+  let text = para.trim();
+  if (!text) return '';
+  text = replaceWithProbability(text, synonyms, 0.5);
+  text = replaceWithProbability(text, contractions, 0.6);
+  const parts = text.split(/([.!?]+)/g).filter(s => s.trim().length > 0);
+  let rebuilt = '';
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i].trim();
+    if (!part) continue;
+    if (/^[.!?]+$/.test(part)) { rebuilt += part + ' '; continue; }
+    const isLast = i === parts.length - 1 || /^[.!?]+$/.test(parts[i + 1] || '');
+    if (part.length > 90 && Math.random() < 0.4 && !isLast) {
+      rebuilt += part + '. ' + casualEnders[Math.floor(Math.random() * casualEnders.length)] + ' ';
+    } else if (isLast) { rebuilt += part + '. '; }
+    else { rebuilt += part + ' '; }
+  }
+  text = rebuilt.replace(/\s+/g, ' ').trim();
+  if (Math.random() < 0.35) {
+    const starter = casualStarters[Math.floor(Math.random() * casualStarters.length)];
+    text = starter + text.charAt(0).toLowerCase() + text.slice(1);
+  } else {
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  return fixGrammar(text);
+}
+
+function updateStats(text) {
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  const readTime = Math.max(1, Math.ceil(words / 200));
+  document.getElementById('wc').textContent = words.toLocaleString();
+  document.getElementById('max-wc').textContent = MAX_WORDS.toLocaleString();
+  document.getElementById('cc').textContent = chars.toLocaleString();
+  document.getElementById('rt').textContent = readTime + ' min';
+  const wcEl = document.getElementById('wc');
+  const limitMsg = document.getElementById('limit-msg');
+  if (words >= MAX_WORDS) {
+    wcEl.classList.add('limit-reached');
+    limitMsg.style.display = 'block';
+  } else {
+    wcEl.classList.remove('limit-reached');
+    limitMsg.style.display = 'none';
+  }
+  return words;
+}
+
+function truncateToMaxWords(text) {
+  if (!text.trim()) return text;
+  const words = text.trim().split(/\s+/);
+  if (words.length > MAX_WORDS) {
+    return words.slice(0, MAX_WORDS).join(' ');
+  }
+  return text;
+}
+
+function humanize() {
+  const inputEl = document.getElementById('input');
+  const outputEl = document.getElementById('output');
+  const outputCard = document.getElementById('outputCard');
+  const stats = document.getElementById('stats');
+  const btn = document.getElementById('humanizeBtn');
+  let text = inputEl.value.trim();
+  if (!text) { alert('Please paste some text first.'); return; }
+  text = truncateToMaxWords(text);
+  inputEl.value = text;
+  updateStats(text);
+  document.getElementById('stats').style.display = 'flex';
+  btn.disabled = true;
+  btn.textContent = 'Processing...';
+  setTimeout(() => {
+    const paragraphs = text.split(/\n\n+/).filter(p => p.trim().length > 0);
+    const processed = paragraphs.map(p => processParagraph(p));
+    let result = processed.join('\n\n');
+    if (!result || result.trim().length === 0) { result = text; }
+    outputEl.textContent = result;
+    outputEl.classList.add('has-content');
+    outputCard.classList.add('has-content');
+    btn.disabled = false;
+    btn.textContent = '✨ Humanize Text';
+  }, 300);
+}
+
+function clearAll() {
+  document.getElementById('input').value = '';
+  document.getElementById('output').textContent = '';
+  document.getElementById('output').classList.remove('has-content');
+  document.getElementById('outputCard').classList.remove('has-content');
+  document.getElementById('stats').style.display = 'none';
+  document.getElementById('limit-msg').style.display = 'none';
+  document.getElementById('wc').classList.remove('limit-reached');
+  document.getElementById('wc').textContent = '0';
+  document.getElementById('cc').textContent = '0';
+  document.getElementById('rt').textContent = '0 min';
+}
+
+function copyOutput() {
+  const outputEl = document.getElementById('output');
+  const text = outputEl.textContent.trim();
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+    btn.classList.add('copied');
+    btn.textContent = 'Copied!';
+    toast.classList.add('show');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.textContent = 'Copy';
+      toast.classList.remove('show');
+    }, 1500);
+  });
+}
+
+document.getElementById('input').addEventListener('input', (e) => {
+  let val = e.target.value;
+  val = truncateToMaxWords(val);
+  e.target.value = val;
+  const trimmed = val.trim();
+  if (trimmed) {
+    updateStats(trimmed);
+    document.getElementById('stats').style.display = 'flex';
+  } else {
+    document.getElementById('stats').style.display = 'none';
+    document.getElementById('limit-msg').style.display = 'none';
+    document.getElementById('wc').classList.remove('limit-reached');
+  }
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

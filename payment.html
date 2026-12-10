@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upgrade — Coming Soon | Humanizer</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+  nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    color: white;
+    padding: 4rem 1rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3rem 1rem;
+    flex: 1;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .coming-soon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+  }
+  h1 { font-size: 2rem; margin-bottom: 1rem; }
+  .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 1.1rem; }
+  .plans-preview {
+    margin-top: 2rem;
+    text-align: left;
+  }
+  .plans-preview h3 { color: var(--primary); margin-bottom: 1rem; }
+  .plan-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    background: #fafafa;
+  }
+  .plan-item .plan-name { font-weight: 600; }
+  .plan-item .plan-price { color: var(--primary); font-weight: 700; }
+  .plan-item .plan-status { font-size: 0.85rem; color: var(--mired, var(--muted)); }
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 1rem;
+  }
+  .btn-back:hover { background: var(--primary-hover); }
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <a href="index.html">Home</a>
+    <a href="humanizer.html">Humanizer Tool</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="payment.html" class="active">Upgrade</a>
+  </div>
+</nav>
+
+<header>
+  <h1>🚀 Coming Soon</h1>
+  <p class="subtitle">Payment and upgrade features are being prepared.</p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="coming-soon-badge">⏳ Coming Soon</div>
+    <h2>Upgrade Your Humanizer</h2>
+    <p class="subtitle">Paid plans and automatic word limits will be available soon.</p>
+
+    <div class="plans-preview">
+      <h3>Planned Plans</h3>
+      <div class="plan-item">
+        <div>
+          <div class="plan-name">Free</div>
+        </div>
+        <div class="plan-price">RM 0</div>
+        <div class="plan-status">500 words/month</div>
+      </div>
+      <div class="plan-item">
+        <div>
+          <div class="plan-name">Monthly</div>
+          <div style="font-size:0.85rem; color:var(--muted);">1,000 words / month</div>
+        </div>
+        <div class="plan-price">RM 10</div>
+        <div class="plan-status">Coming Soon</div>
+      </div>
+      <div class="plan-item">
+        <div>
+          <div class="plan-name">6 Months</div>
+          <div style="font-size:0.85rem; color:var(--muted);">2,000 words / month</div>
+        </div>
+        <div class="plan-price">RM 30</div>
+        <div class="plan-status">Coming Soon</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--muted);">
+      For now, the Humanizer tool remains free to use with no limits.
+    </p>
+
+    <a href="index.html" class="btn-back">← Back to Humanizer</a>
+  </div>
+</main>
+
+<footer>
+  &copy; <span id="year"></span> Humanizer. All rights reserved.
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
