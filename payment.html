@@ -120,15 +120,18 @@
     justify-content: space-between;
     align-items: center;
     padding: 1rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 0.75rem;
     background: #fafafa;
     opacity: 0.6;
-  }
-  .plan-item.locked {
-    opacity: 0.4;
     filter: grayscale(50%);
+  }
+  .plan-item.unlocked {
+    opacity: 1;
+    filter: none;
+    border-color: var(--primary);
+    background: #f0f7ff;
   }
   .plan-item .plan-name { font-weight: 600; color: var(--text); }
   .plan-item .plan-price { color: var(--primary); font-weight: 700; }
@@ -184,13 +187,13 @@
   <div class="card coming-soon-card">
     <span class="lock-icon">🔒</span>
     <div class="coming-soon-badge">⏳ Coming Soon</div>
-    <h2>Payment & Upgrade</h2>
+    <h2>Upgrade Your Plan</h2>
     <p>Paid plans and automatic word limits will be available soon.</p>
-    <p>For now, Humanizer remains <strong>free to use</strong> with no limits.</p>
+    <p>For now, Humanizer remains <strong>free to use</strong> with <strong>500 words per month</strong>.</p>
 
     <div class="planned-plans">
-      <h3>Planned Plans</h3>
-      <div class="plan-item locked">
+      <h3>Plans</h3>
+      <div class="plan-item unlocked">
         <div>
           <div class="plan-name">Free</div>
           <div style="font-size:0.85rem; color:var(--muted);">500 words/month</div>
